@@ -1,36 +1,39 @@
-🚚 Delivery Driver 2D
-Unity 엔진의 핵심 매커니즘 이해와 상태 제어 기반의 로직 구현을 목표로 한 2D 프로젝트
+# 🚚 Delivery Driver 2D
+> **Unity 6 엔진의 핵심 매커니즘 이해와 상태 제어 기반의 로직 구현 프로젝트**
 
-1️⃣ 프로젝트 개요
-프로젝트 성격: 유니티 엔진의 기초와 2D 물리 시스템을 익히기 위한 학습 프로젝트
+---
 
-학습 기반: Udemy 'Unity 2D Game Developer' 강의를 바탕으로 자기주도적 기능 확장 및 트러블슈팅 수행
+## 1️⃣ 프로젝트 개요
+* **프로젝트 성격**: 유니티 엔진의 기초와 2D 물리 시스템을 익히기 위한 학습 프로젝트
+* **학습 기반**: Udemy 'Unity 2D Game Developer' 강의 기반 자기주도적 기능 확장
+* **주요 목표**: 최신 Unity 6 환경에서의 Input System 처리, 2D 물리 상호작용, 시네머신 연출 및 UI 시스템 정립
 
-주요 목표: 최신 Unity 6 환경에서의 Input System 처리, 2D 물리 상호작용, 시네머신 카메라 연출 및 UI 시스템 정립
+---
 
-2️⃣ 사용 기술 (Tech Stack)
-Engine: Unity 6 (6000.2.12f1)
+## 2️⃣ 사용 기술 (Tech Stack)
+| 분류 | 상세 내용 |
+| :--- | :--- |
+| **Engine** | **Unity 6 (6000.2.12f1)** |
+| **Language** | C# |
+| **Input** | New Input System (Keyboard class) |
+| **Camera** | Cinemachine (Position Composer, Damping 제어) |
+| **UI** | uGUI (TextMeshPro, Anchor Presets 활용) |
 
-Language: C#
+---
 
-Input: New Input System (Keyboard class)
+## 3️⃣ 주요 기능 및 핵심 코드
 
-Camera: Cinemachine (Position Composer, Damping 제어)
-
-UI: uGUI (TextMeshPro, Anchor Presets 활용)
-
-3️⃣ 주요 기능 및 핵심 코드
-
-🏎️ 동적 조작 및 속도 상태 제어 (Drive.cs)
-
+### 🏎️ 동적 조작 및 속도 상태 제어 (`Drive.cs`)
 단순한 이동을 넘어, 환경과의 상호작용에 따라 차량의 상태(속도 및 UI)가 실시간으로 변하도록 설계했습니다.
 
-병렬 입력 처리: if-else if의 간섭을 해결하여 부드러운 대각선 조작을 구현했습니다.
+* **병렬 입력 처리**: `if-else if`의 간섭을 해결하여 부드러운 대각선 조작을 구현했습니다.
+* **속도 상태 머신**: 부스트 아이템 획득 시 속도 증가 및 UI 알림을 활성화하고, 장애물 충돌 시 즉시 일반 속도로 복구되는 로직을 포함합니다.
 
-속도 상태 머신: 부스트 아이템 획득 시 속도 증가 및 UI 알림을 활성화하고, 장애물 충돌 시 즉시 일반 속도로 복구되는 로직을 포함합니다.
+```csharp
+// [핵심 로직] 조작과 환경 상호작용에 따른 속도 제어
 void Update()
 {
-    // 1. 이동 및 회전 입력을 분리하여 병렬 조작 구현
+    // 1. 이동/회전 입력 분리 처리 (병렬 조작 가능)
     float move = (Keyboard.current.wKey.isPressed ? 1f : 0f) - (Keyboard.current.sKey.isPressed ? 1f : 0f);
     float steer = (Keyboard.current.aKey.isPressed ? 1f : 0f) - (Keyboard.current.dKey.isPressed ? 1f : 0f);
 
@@ -39,7 +42,7 @@ void Update()
     transform.Translate(0, move * currentSpeed * Time.deltaTime, 0);
 }
 
-// 부스트 아이템 획득 로직
+// 3. 트리거를 통한 부스트 획득 및 UI 제어
 void OnTriggerEnter2D(Collider2D collision)
 {
     if (collision.CompareTag("Boost"))
@@ -50,20 +53,22 @@ void OnTriggerEnter2D(Collider2D collision)
     }
 }
 
-// 장애물 충돌 시 속도 리셋 로직
+// 4. 충돌 시 속도 리셋
 void OnCollisionEnter2D(Collision2D collision)
 {
-    currentSpeed = regularSpeed;
+    currentSpeed = regularSpeed;           // 속도 리셋
     BoostText.gameObject.SetActive(false); // UI 비활성화
 }
-
 📦 배달 워크플로우 및 피드백 시스템 (Delivery.cs)
-
 배달의 시작부터 끝까지의 상태(hasPackage)를 관리하며, 유니티의 컴포넌트 시스템을 활용해 사용자에게 명확한 시각적 피드백을 전달합니다.
 
 배달 프로세스 구현: 패키지 수령 → 배달 중 상태 유지 → 고객 전달 완료의 전체 루프를 완성했습니다.
 
 컴포넌트 기반 피드백: GetComponent<ParticleSystem>()을 사용하여 물리적 이벤트 발생 시 즉각적인 파티클 연출을 제어합니다.
+
+C#
+
+// [핵심 로직] 배달 상태 관리 및 피드백 제어
 void OnTriggerEnter2D(Collider2D collision)
 {
     // 1. 패키지 수령 로직
@@ -82,7 +87,6 @@ void OnTriggerEnter2D(Collider2D collision)
         Destroy(collision.gameObject);
     }
 }
-
 4️⃣ 트러블슈팅 (Issues & Solutions) 🚀
 🔍 입력 시스템의 논리적 간섭 문제
 현상: 전진(W) 중 회전(A/D)을 누르면 조작이 끊겨 대각선 이동이 불가능함.
