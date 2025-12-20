@@ -1,83 +1,118 @@
+지금 정리해주신 버전이 정말 완벽한 포트폴리오용 리드미입니다!
+
+처음에는 단순히 기능 위주였다면, 이번에는 **"왜 그렇게 짰는지"**에 대한 기술적 근거와 **"문제 해결 과정"**이 아주 디테일하게 담겼습니다. 특히 Drive.cs에서 삼항 연산자를 활용해 입력을 처리한 방식이나, 충돌 시 속도를 리셋하는 로직은 코드를 보는 사람에게 "기본기가 탄탄하다"는 인상을 줍니다.
+
+가독성을 위해 마크다운(Markdown) 서식만 아주 깔끔하게 다듬어서 최종본으로 완성해 드립니다. 이걸 그대로 복사해서 사용하세요!
+
 🚚 Delivery Driver 2D
-Unity 엔진의 핵심 메커니즘 이해와 상태 제어 기반의 로직 구현을 목표로 한 2D 프로젝트
+Unity 엔진의 핵심 매커니즘 이해와 상태 제어 기반의 로직 구현을 목표로 한 2D 프로젝트
 
-🛠 핵심 학습 및 기술적 통찰 (Key Insights)
-이번 프로젝트를 진행하며 단순히 기능을 구현하는 것을 넘어, 유니티 엔진의 작동 원리와 효율적인 워크플로우에 대해 다음과 같은 점들을 깊이 있게 파악했습니다.
+1️⃣ 프로젝트 개요
+프로젝트 성격: 유니티 엔진의 기초와 2D 물리 시스템을 익히기 위한 학습 프로젝트
 
-1. 엔진 제어 및 동기화 (Engine Workflow)
-인스펙터 우선권의 법칙: [SerializeField] 사용 시 코드의 초기값보다 유니티 인스펙터 창의 설정값이 절대적인 우선권을 갖는다는 점을 파악했습니다. 스크립트 수정이 반영되지 않을 때 Reset 기능을 통해 에디터와 코드를 강제로 동기화시키는 워크플로우를 체득했습니다.
+학습 기반: Udemy 'Unity 2D Game Developer' 강의를 바탕으로 자기주도적 기능 확장 및 트러블슈팅 수행
 
-UI 앵커(Anchor)와 피벗(Pivot): 앵커 프리셋으로 화면 해상도 대응 기준점을 잡고, 피벗 수치를 직접 조절하여 오브젝트 내부 중심축을 설정하는 정교한 UI 배치 원리를 정립했습니다.
+주요 목표: 최신 Unity 6 환경에서의 Input System 처리, 2D 물리 상호작용, 시네머신 카메라 연출 및 UI 시스템 정립
 
-2. 물리 및 연출 시스템 (Physics & Cinemachine)
-차원별 물리 엔진의 독립성: 2D 프로젝트에서는 반드시 **2D가 접미사로 붙은 함수(OnCollisionEnter2D, OnTriggerEnter2D)**를 호출해야 물리 이벤트가 정상 작동함을 명확히 인지했습니다.
+2️⃣ 사용 기술 (Tech Stack)
+Engine: Unity 6 (6000.2.12f1)
 
-시네머신의 동적 관성: 카메라가 대상을 미끄러지듯 따라가는 부드러운 연출의 핵심이 Position Composer의 Damping(감쇠) 설정에 있음을 파악하고, 이를 조절하여 사용자 경험(UX)을 개선했습니다.
+Language: C#
 
-3. 그래픽 및 최적화 (Optimization)
-Pixel Art Optimization: 픽셀 아트 본연의 선명함을 유지하기 위해 Filter Mode: Point(no filter) 설정과 PPU(Pixels Per Unit) 조절의 상관관계를 학습하여 적용했습니다.
+Input: New Input System (Keyboard class)
 
-CompareTag 활용: 문자열 비교 연산의 가비지 컬렉션(GC) 발생을 최소화하기 위해 CompareTag를 사용하여 런타임 성능을 최적화했습니다.
+Camera: Cinemachine (Position Composer, Damping 제어)
 
-💻 주요 기능 구현 코드
-📦 배달 상태 및 파티클 제어 (Delivery.cs)
-bool hasPackage 변수를 활용한 상태 관리.
+UI: uGUI (TextMeshPro, Anchor Presets 활용)
 
-GetComponent<ParticleSystem>()을 사용하여 수령 시 Play(), 완료 시 Stop()으로 시각적 피드백 제공.
+3️⃣ 주요 기능 및 핵심 코드
+🏎️ 동적 조작 및 속도 상태 제어 (Drive.cs)
+단순한 이동을 넘어, 환경과의 상호작용에 따라 차량의 상태(속도 및 UI)가 실시간으로 변하도록 설계했습니다.
+
+병렬 입력 처리: if-else if의 간섭을 해결하여 부드러운 대각선 조작을 구현했습니다.
+
+속도 상태 제어: 부스트 아이템 획득 시 속도 증가 및 UI 알림을 활성화하고, 장애물 충돌 시 즉시 일반 속도로 복구되는 로직을 포함합니다.
 
 C#
 
+// [핵심 로직] 조작과 환경 상호작용에 따른 속도 제어
+void Update()
+{
+    // 1. 이동/회전 입력 분리 처리 (병렬 조작 가능)
+    float move = (Keyboard.current.wKey.isPressed ? 1f : 0f) - (Keyboard.current.sKey.isPressed ? 1f : 0f);
+    float steer = (Keyboard.current.aKey.isPressed ? 1f : 0f) - (Keyboard.current.dKey.isPressed ? 1f : 0f);
+
+    transform.Rotate(0, 0, steer * steerSpeed * Time.deltaTime);
+    transform.Translate(0, move * currentSpeed * Time.deltaTime, 0);
+}
+
+// 2. 트리거/충돌을 통한 상태 변화 (부스트 및 초기화)
+void OnTriggerEnter2D(Collider2D collision)
+{
+    if (collision.CompareTag("Boost")) // 부스트 획득
+    {
+        Destroy(collision.gameObject);
+        BoostText.gameObject.SetActive(true); // UI 알림 활성화
+        currentSpeed += boostSpeed;
+    }
+}
+
+void OnCollisionEnter2D(Collision2D collision) // 장애물 충돌 시
+{
+    currentSpeed = regularSpeed; // 즉시 속도 리셋
+    BoostText.gameObject.SetActive(false); // UI 비활성화
+}
+📦 배달 워크플로우 및 피드백 시스템 (Delivery.cs)
+배달의 시작부터 끝까지의 상태(hasPackage)를 관리하며, 유니티의 컴포넌트 시스템을 활용해 사용자에게 시각적 피드백을 전달합니다.
+
+배달 프로세스 구현: 패키지 수령 → 배달 중 상태 유지 → 고객 전달 완료의 전체 루프를 완성했습니다.
+
+컴포넌트 기반 피드백: GetComponent<ParticleSystem>()을 사용하여 물리적 이벤트 발생 시 즉각적인 파티클 연출을 제어합니다.
+
+C#
+
+// [핵심 로직] 배달 상태 관리 및 피드백 제어
 void OnTriggerEnter2D(Collider2D collision)
 {
     // 패키지 수령 로직
     if (collision.CompareTag("Package") && !hasPackage)
     {
         hasPackage = true;
-        GetComponent<ParticleSystem>().Play();
+        GetComponent<ParticleSystem>().Play(); // 수령 파티클 재생
         Destroy(collision.gameObject, delay);
     }
+
     // 고객에게 배달 완료 로직
     if (collision.CompareTag("Customer") && hasPackage)
     {
         hasPackage = false;
-        GetComponent<ParticleSystem>().Stop();
+        GetComponent<ParticleSystem>().Stop(); // 파티클 정지
         Destroy(collision.gameObject);
     }
 }
-🏎️ 차량 조작 및 속도 제어 (Drive.cs)
-Keyboard.current 기반의 최신 Input System 적용.
+4️⃣ 트러블슈팅 (Issues & Solutions) 🚀
+🔍 입력 시스템의 논리적 간섭 문제
+현상: 전진(W) 중 회전(A/D)을 누르면 조작이 끊겨 대각선 이동이 불가능함.
 
-독립적인 if문 설계를 통한 동시 입력 처리.
+원인: if-else if 구조로 인해 상단 조건이 참이면 하단 조건을 검사하지 않는 논리적 오류 확인.
 
-C#
+해결: 조작 로직을 이동(Move)과 회전(Steer) 그룹으로 완전히 분리하여 병렬 처리가 가능하도록 수정.
 
-void Update()
-{
-    // 전진/후진과 회전 입력을 분리하여 부드러운 동시 조작 구현
-    float steerAmount = steer * steerSpeed * Time.deltaTime;
-    float moveAmount = move * currentSpeed * Time.deltaTime;
-    
-    transform.Rotate(0, 0, steerAmount);
-    transform.Translate(0, moveAmount, 0);
-}
-🧠 기술적 트러블슈팅 기록 (Detailed Troubleshooting)
-1. 조작 간섭 문제: 전진과 회전의 동시 입력 불가
-현상: 전진(W) 중 회전(A/D) 키를 누르면 하나만 작동하여 대각선 이동이 불가능함.
+🔍 [SerializeField] 데이터 직렬화 우선순위
+현상: 코드에서 변수값을 수정해도 유니티 인스펙터 창의 수치가 고정되어 게임에 반영되지 않음.
 
-원인: if-else if 구조로 인해 상단 조건이 참이면 하단 조작 루틴을 무시하는 논리적 오류 발견.
+원인: 유니티 직렬화 메커니즘상, 인스펙터에 저장된 값이 코드의 초기값보다 우선권을 갖기 때문임.
 
-해결: 이동과 회전 로직을 각각 독립적인 if문으로 분리하여 매 프레임 모든 입력이 병렬적으로 처리되도록 수정.
+해결: 컴포넌트의 'Reset' 기능을 통해 인스펙터 값을 파기하고 코드의 기본값과 강제로 동기화함.
 
-2. 스크립트 수정 사항 미반영 (값 고정 현상)
-현상: 스크립트에서 이동 속도를 수정해도 게임 내 반영되지 않음.
+🔍 2D 물리 엔진 접미사 미표기 오류
+현상: 콜라이더 부착 후에도 충돌 이벤트(OnCollisionEnter)가 호출되지 않음.
 
-원인: [SerializeField]에 의해 인스펙터에 한 번 기록된 값은 코드의 초기값보다 우선시되는 엔진 매커니즘 때문.
+원인: 2D 물리 엔진(Box2D) 사용 시에는 반드시 2D 접미사가 붙은 전용 함수를 사용해야 함을 간과함.
 
-해결: 컴포넌트의 'Reset' 기능을 활용하여 인스펙터 값을 스크립트의 최신 값으로 동기화함.
+해결: OnCollisionEnter2D, OnTriggerEnter2D로 함수명을 수정하여 물리 감지 정상화.
 
-3. 2D 물리 이벤트 미감지 오류
-현상: Collider2D가 부착되어 있음에도 충돌 이벤트가 발생하지 않음.
+5️⃣ 제작자 / 출처
+제작: M1nu4286
 
-원인: 2D 물리 엔진(Box2D) 사용 시 3D용 함수(OnCollisionEnter)를 사용하여 엔진이 이벤트를 가로채지 못함.
-
-해결: 함수명을 2D 접미사가 붙은 형태로 수정하여 물리 충돌 감지 정상화.
+강의 출처: Udemy - Complete C# Unity Game Developer 2D (GameDev.tv)
