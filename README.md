@@ -59,6 +59,7 @@ void OnCollisionEnter2D(Collision2D collision)
     currentSpeed = regularSpeed;           // 속도 리셋
     BoostText.gameObject.SetActive(false); // UI 비활성화
 }
+```
 📦 배달 워크플로우 및 피드백 시스템 (Delivery.cs)
 배달의 시작부터 끝까지의 상태(hasPackage)를 관리하며, 유니티의 컴포넌트 시스템을 활용해 사용자에게 명확한 시각적 피드백을 전달합니다.
 
@@ -66,8 +67,7 @@ void OnCollisionEnter2D(Collision2D collision)
 
 컴포넌트 기반 피드백: GetComponent<ParticleSystem>()을 사용하여 물리적 이벤트 발생 시 즉각적인 파티클 연출을 제어합니다.
 
-C#
-
+```csharp
 // [핵심 로직] 배달 상태 관리 및 피드백 제어
 void OnTriggerEnter2D(Collider2D collision)
 {
@@ -87,6 +87,7 @@ void OnTriggerEnter2D(Collider2D collision)
         Destroy(collision.gameObject);
     }
 }
+```
 4️⃣ 트러블슈팅 (Issues & Solutions) 🚀
 🔍 입력 시스템의 논리적 간섭 문제
 현상: 전진(W) 중 회전(A/D)을 누르면 조작이 끊겨 대각선 이동이 불가능함.
