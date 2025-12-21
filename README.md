@@ -34,8 +34,12 @@
 void Update()
 {
     // 1. 이동/회전 입력 분리 처리 (병렬 조작 가능)
-    float move = (Keyboard.current.wKey.isPressed ? 1f : 0f) - (Keyboard.current.sKey.isPressed ? 1f : 0f);
-    float steer = (Keyboard.current.aKey.isPressed ? 1f : 0f) - (Keyboard.current.dKey.isPressed ? 1f : 0f);
+        if (Keyboard.current.wKey.isPressed) move = 1f;
+        else if (Keyboard.current.sKey.isPressed) move = -1f;
+        if (Keyboard.current.aKey.isPressed) steer = 1f;
+        else if (Keyboard.current.dKey.isPressed) steer = -1f;
+        float moveAmount = move * currentSpeed * Time.deltaTime;
+        float steerAmount = steer * steerSpeed * Time.deltaTime;
 
     // 2. 프레임 독립적 이동 적용
     transform.Rotate(0, 0, steer * steerSpeed * Time.deltaTime);
